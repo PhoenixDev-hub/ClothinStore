@@ -17,7 +17,7 @@ export const envSchema = z.object({
   CORS_ORIGIN: z
     .string()
     .default('http://localhost:5173,http://localhost:5174'),
-  ADMIN_API_KEY: z.string().min(32),
+  ADMIN_API_KEY: z.string().min(8).max(128),
   WHATSAPP_NUMBER: z.string().regex(/^\d{10,15}$/),
   SUPABASE_URL: z
     .string()
