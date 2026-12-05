@@ -24,6 +24,7 @@ import { ProductStatus } from '../src/generated/prisma/client';
 import { HealthController } from '../src/health/health.controller';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AdminProductsController } from '../src/products/admin-products.controller';
+import { AdminCategoriesController } from '../src/products/admin-categories.controller';
 import { CategoriesController } from '../src/products/categories.controller';
 import { CategoriesService } from '../src/products/categories.service';
 import { ProductsController } from '../src/products/products.controller';
@@ -187,6 +188,7 @@ describe('Critical endpoints (e2e)', () => {
         ProductsController,
         AdminProductsController,
         CategoriesController,
+        AdminCategoriesController,
         CategoryUploadController,
         CartController,
         HealthController,
@@ -434,6 +436,40 @@ describe('Critical endpoints (e2e)', () => {
           slug: 'camisetas',
           image: 'https://cdn.example.com/category.png',
         }),
+      ]);
+    });
+  });
+
+  describe('GET /api/admin/categories', () => {
+    it('rejects anonymous access', async () => {
+      const response = await app.inject({
+        method: 'GET',
+        url: '/api/admin/categories',
+      });
+
+      expect(response.statusCode).toBe(401);
+    });
+
+    it('returns every category for the admin', async () => {
+      prisma.category.findMany.mockResolvedValue([
+        {
+          id: 1,
+          name: 'Camisetas',
+          slug: 'camisetas',
+          isActive: false,
+          _count: { products: 2 },
+        },
+      ]);
+
+      const response = await app.inject({
+        method: 'GET',
+        url: '/api/admin/categories',
+        headers: { 'x-api-key': ADMIN_KEY },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual([
+        expect.objectContaining({ slug: 'camisetas', isActive: false }),
       ]);
     });
   });

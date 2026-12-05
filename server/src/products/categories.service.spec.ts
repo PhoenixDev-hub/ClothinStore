@@ -8,16 +8,17 @@ jest.mock('@nestjs/cache-manager', () => ({
   CACHE_MANAGER: 'CACHE_MANAGER',
 }));
 
-describe('CategoriesService.update', () => {
+describe('CategoriesService', () => {
   let service: CategoriesService;
   let prisma: {
-    category: { findUnique: jest.Mock; update: jest.Mock };
+    category: { findMany: jest.Mock; findUnique: jest.Mock; update: jest.Mock };
   };
   let cache: { set: jest.Mock };
 
   beforeEach(async () => {
     prisma = {
       category: {
+        findMany: jest.fn(),
         findUnique: jest.fn(),
         update: jest.fn(),
       },
@@ -33,6 +34,33 @@ describe('CategoriesService.update', () => {
     }).compile();
 
     service = module.get<CategoriesService>(CategoriesService);
+  });
+
+  it('limits the public list to active categories with active products', async () => {
+    await service.findAllPublic();
+
+    expect(prisma.category.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          isActive: true,
+          products: { some: { status: 'ACTIVE' } },
+        },
+        include: {
+          _count: {
+            select: { products: { where: { status: 'ACTIVE' } } },
+          },
+        },
+      }),
+    );
+  });
+
+  it('returns every category in the admin list', async () => {
+    await service.findAllAdmin();
+
+    expect(prisma.category.findMany).toHaveBeenCalledWith({
+      orderBy: [{ position: 'asc' }, { name: 'asc' }],
+      include: { _count: { select: { products: true } } },
+    });
   });
 
   it('rejects making a category a child of itself', async () => {

@@ -1,11 +1,8 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AdminApiKeyGuard } from '../common/guards/admin-api-key.guard';
-import {
-  ADMIN_REDIS_CLIENT,
-  AdminAuthService,
-  createAdminRedisClient,
-} from './admin-auth.service';
+import { createRedisClient } from '../config/redis';
+import { ADMIN_REDIS_CLIENT, AdminAuthService } from './admin-auth.service';
 import { AdminAuthController } from './admin-auth.controller';
 
 @Global()
@@ -15,7 +12,7 @@ import { AdminAuthController } from './admin-auth.controller';
     {
       provide: ADMIN_REDIS_CLIENT,
       inject: [ConfigService],
-      useFactory: createAdminRedisClient,
+      useFactory: createRedisClient,
     },
     AdminAuthService,
     AdminApiKeyGuard,

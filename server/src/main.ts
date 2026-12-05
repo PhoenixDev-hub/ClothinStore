@@ -37,7 +37,9 @@ async function bootstrap() {
   });
   await app.register(cookie);
 
-  await registerSecurityHeaders(app);
+  const isProduction =
+    configService.get<string>('NODE_ENV', 'development') === 'production';
+  await registerSecurityHeaders(app, isProduction);
   app
     .getHttpAdapter()
     .getInstance()
@@ -64,7 +66,7 @@ async function bootstrap() {
     }),
   );
 
-  if (configService.get<string>('NODE_ENV', 'development') !== 'production') {
+  if (!isProduction) {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('Loja de Roupas API')
       .setDescription('API do MVP da loja de roupas')

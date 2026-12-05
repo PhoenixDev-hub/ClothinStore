@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Cache } from 'cache-manager';
+import { ProductStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 import { LIST_VERSION_KEY } from './products.cache';
@@ -23,10 +24,25 @@ export class CategoriesService {
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
 
-  findAll() {
+  findAllAdmin() {
     return this.prisma.category.findMany({
       orderBy: [{ position: 'asc' }, { name: 'asc' }],
       include: { _count: { select: { products: true } } },
+    });
+  }
+
+  findAllPublic() {
+    return this.prisma.category.findMany({
+      where: {
+        isActive: true,
+        products: { some: { status: ProductStatus.ACTIVE } },
+      },
+      orderBy: [{ position: 'asc' }, { name: 'asc' }],
+      include: {
+        _count: {
+          select: { products: { where: { status: ProductStatus.ACTIVE } } },
+        },
+      },
     });
   }
 

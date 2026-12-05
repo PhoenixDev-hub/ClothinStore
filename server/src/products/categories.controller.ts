@@ -1,25 +1,6 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-} from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCreatedResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from '@nestjs/swagger';
-import { Admin } from '../common/guards/decorators/admin.decorator';
+import { Controller, Get } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CategoriesService } from './categories.service';
-import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 
 @ApiTags('categories')
 @Controller('categories')
@@ -27,43 +8,13 @@ export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Lista todas as categorias' })
-  @ApiOkResponse({ description: 'Categorias com contagem de produtos' })
+  @ApiOperation({
+    summary: 'Lista o catálogo público de categorias',
+    description:
+      'Retorna apenas categorias ativas que possuem ao menos um produto ativo. A contagem considera somente produtos ativos.',
+  })
+  @ApiOkResponse({ description: 'Categorias públicas com contagem ativa' })
   findAll() {
-    return this.categoriesService.findAll();
-  }
-
-  @Admin()
-  @Post()
-  @ApiOperation({ summary: 'Cria categoria' })
-  @ApiCreatedResponse({ description: 'Categoria criada' })
-  @ApiConflictResponse({ description: 'Slug já em uso' })
-  create(@Body() dto: CreateCategoryDto) {
-    return this.categoriesService.create(dto);
-  }
-
-  @Admin()
-  @Put(':id')
-  @ApiOperation({ summary: 'Atualiza categoria' })
-  @ApiParam({ name: 'id', type: Number })
-  @ApiOkResponse({ description: 'Categoria atualizada' })
-  @ApiNotFoundResponse({ description: 'Categoria não encontrada' })
-  @ApiConflictResponse({ description: 'Slug já em uso' })
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateCategoryDto,
-  ) {
-    return this.categoriesService.update(id, dto);
-  }
-
-  @Admin()
-  @Delete(':id')
-  @ApiOperation({ summary: 'Remove categoria' })
-  @ApiParam({ name: 'id', type: Number })
-  @ApiOkResponse({ description: 'Categoria removida' })
-  @ApiNotFoundResponse({ description: 'Categoria não encontrada' })
-  @ApiConflictResponse({ description: 'Categoria possui produtos' })
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.categoriesService.remove(id);
+    return this.categoriesService.findAllPublic();
   }
 }

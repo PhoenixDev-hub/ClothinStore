@@ -59,7 +59,7 @@ describe('admin routes', () => {
         data:
           url === '/auth/admin/me'
             ? { authenticated: true }
-            : url === '/categories'
+            : url === '/admin/categories'
               ? []
               : {
                   name: 'Camiseta',
@@ -85,7 +85,7 @@ describe('admin routes', () => {
         data:
           url === '/auth/admin/me'
             ? { authenticated: true }
-            : url === '/categories'
+            : url === '/admin/categories'
               ? []
               : {
                   id: 3,

@@ -52,7 +52,7 @@ describe('DashboardPage', () => {
           },
         };
       }
-      if (url === '/categories') return { data: [{ id: 1 }, { id: 2 }] };
+      if (url === '/admin/categories') return { data: [{ id: 1 }, { id: 2 }] };
       throw new Error(`unexpected ${url}`);
     }) as never);
 

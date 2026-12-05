@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AdminCategoriesController } from './admin-categories.controller';
 import { AdminProductsController } from './admin-products.controller';
 import { CategoriesController } from './categories.controller';
 import { CategoriesService } from './categories.service';
@@ -11,6 +12,7 @@ import { ProductsService } from './products.service';
     ProductsController,
     AdminProductsController,
     CategoriesController,
+    AdminCategoriesController,
   ],
   providers: [ProductsService, CategoriesService, ProductImportService],
   exports: [ProductsService, CategoriesService],

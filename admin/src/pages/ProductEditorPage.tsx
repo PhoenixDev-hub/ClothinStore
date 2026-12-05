@@ -85,7 +85,7 @@ export default function ProductEditorPage() {
   });
   const categoriesQuery = useQuery({
     queryKey: ['categories'],
-    queryFn: async () => (await api.get<Category[]>('/categories')).data,
+    queryFn: async () => (await api.get<Category[]>('/admin/categories')).data,
   });
 
   useEffect(() => {

@@ -14,7 +14,7 @@ export default function DashboardPage() {
   });
   const categoriesQuery = useQuery({
     queryKey: ['categories'],
-    queryFn: async () => (await api.get<Category[]>('/categories')).data,
+    queryFn: async () => (await api.get<Category[]>('/admin/categories')).data,
   });
 
   const isLoading = productsQuery.isPending || categoriesQuery.isPending;

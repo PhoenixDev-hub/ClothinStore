@@ -59,7 +59,7 @@ export default function CategoriesPage() {
   const [deleting, setDeleting] = useState(false);
   const query = useQuery({
     queryKey: ['categories'],
-    queryFn: async () => (await api.get<Category[]>('/categories')).data,
+    queryFn: async () => (await api.get<Category[]>('/admin/categories')).data,
   });
 
   const saveMutation = useMutation({
@@ -72,8 +72,8 @@ export default function CategoriesPage() {
       isActive: boolean;
       parentId: number | null;
     }) => {
-      if (editingId) return api.put(`/categories/${editingId}`, payload);
-      return api.post('/categories', payload);
+      if (editingId) return api.put(`/admin/categories/${editingId}`, payload);
+      return api.post('/admin/categories', payload);
     },
     onSuccess: async () => {
       toast.success(editingId ? 'Categoria atualizada.' : 'Categoria criada.');
@@ -93,7 +93,7 @@ export default function CategoriesPage() {
   async function removeCategory(category: Category) {
     setDeleting(true);
     try {
-      await api.delete(`/categories/${category.id}`);
+      await api.delete(`/admin/categories/${category.id}`);
       toast.success('Categoria excluída.');
       await queryClient.invalidateQueries({ queryKey: ['categories'] });
       setPendingDelete(null);

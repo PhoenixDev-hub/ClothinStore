@@ -131,7 +131,7 @@ describe('Security: injection, upload and headers (e2e)', () => {
     await app.register(multipart, {
       limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
     });
-    await registerSecurityHeaders(app);
+    await registerSecurityHeaders(app, true);
     app.enableCors({
       origin: [ALLOWED_ORIGIN],
       credentials: true,
@@ -319,9 +319,12 @@ describe('Security: injection, upload and headers (e2e)', () => {
         url: '/api/products',
       });
 
-      expect(response.headers['content-security-policy']).toContain(
-        "default-src 'self'",
-      );
+      const csp = response.headers['content-security-policy'];
+      expect(csp).toContain("default-src 'none'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      expect(csp).toContain("object-src 'none'");
+      expect(csp).not.toContain("'unsafe-inline'");
+      expect(csp).not.toContain('https:');
       expect(response.headers['x-content-type-options']).toBe('nosniff');
       expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
       expect(response.headers['strict-transport-security']).toContain(

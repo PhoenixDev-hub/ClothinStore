@@ -21,6 +21,8 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProductsModule } from './products/products.module';
 import { HealthModule } from './health/health.module';
 import { UploadModule } from './upload/upload.module';
+import { RedisThrottlerModule } from './config/redis-throttler.module';
+import { RedisThrottlerStorage } from './config/throttler-storage';
 
 @Module({
   imports: [
@@ -81,13 +83,14 @@ import { UploadModule } from './upload/upload.module';
         } as unknown as CacheOptions;
       },
     }),
-    ThrottlerModule.forRoot([
-      {
-        name: 'default',
-        ttl: 60_000,
-        limit: 100,
-      },
-    ]),
+    ThrottlerModule.forRootAsync({
+      imports: [RedisThrottlerModule],
+      inject: [RedisThrottlerStorage],
+      useFactory: (storage: RedisThrottlerStorage) => ({
+        throttlers: [{ name: 'default', ttl: 60_000, limit: 100 }],
+        storage,
+      }),
+    }),
     PrismaModule,
     AdminAuthModule,
     ProductsModule,
