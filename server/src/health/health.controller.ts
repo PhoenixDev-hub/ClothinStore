@@ -2,8 +2,9 @@ import { Controller, Get, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import Redis from 'ioredis';
+import type Redis from 'ioredis';
 import { PrismaService } from '../prisma/prisma.service';
+import { createRedisClient } from '../config/redis';
 import { HealthResponseDto } from './dto/health-response.dto';
 
 async function check(
@@ -36,18 +37,7 @@ export class HealthController implements OnModuleDestroy {
     private readonly prisma: PrismaService,
     config: ConfigService,
   ) {
-    this.redis = new Redis({
-      host: config.getOrThrow<string>('REDIS_HOST'),
-      port: Number(config.getOrThrow('REDIS_PORT')),
-      // Espelhe aqui o que o seu CacheManager usa, se houver:
-      // password: config.get('REDIS_PASSWORD'),
-      // tls: {},   // provedores como Upstash exigem TLS
-      lazyConnect: true,
-      connectTimeout: 2000,
-      maxRetriesPerRequest: 1,
-      retryStrategy: (times) => Math.min(times * 200, 2000),
-    });
-    this.redis.on('error', () => undefined); // o resultado já aparece no /health
+    this.redis = createRedisClient(config);
   }
 
   @Get()

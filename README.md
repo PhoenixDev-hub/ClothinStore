@@ -116,13 +116,14 @@ Adicione `http://localhost:5174` (e a origem da loja, se necessário) em
 | --- | --- | --- |
 | `DATABASE_URL` | sim | URL PostgreSQL usada pela API (role owner). |
 | `DIRECT_URL` | sim | URL direta para o Prisma CLI/migrations. |
-| `REDIS_HOST` | sim | Host do Redis. |
-| `REDIS_PORT` | sim | Porta do Redis. |
+| `REDIS_HOST` | não | Host do Redis local (padrão `localhost`). |
+| `REDIS_PORT` | não | Porta do Redis local (padrão `6379`). |
+| `UPSTASH_REDIS_URL` | não | URL `redis://`/`rediss://` do Upstash; tem prioridade sobre host/porta. |
 | `PORT` | não | Porta da API (padrão `3001`). |
 | `NODE_ENV` | não | `development`, `test` ou `production` (padrão `development`). |
 | `LOG_LEVEL` | não | Nível do Pino (padrão `info`). |
 | `CORS_ORIGIN` | não | Origens permitidas, separadas por vírgula. |
-| `ADMIN_API_KEY` | sim | Chave do admin, mínimo de 32 caracteres. |
+| `ADMIN_API_KEY` | sim | Chave do admin, mínimo de 8 caracteres. |
 | `WHATSAPP_NUMBER` | sim | Número do WhatsApp, somente dígitos e com DDI. |
 | `SUPABASE_URL` | sim | URL HTTPS do projeto Supabase. |
 | `SUPABASE_SERVICE_ROLE_KEY` | sim | Service role key usada apenas no servidor. |

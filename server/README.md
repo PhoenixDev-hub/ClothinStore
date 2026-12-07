@@ -37,13 +37,14 @@ npm run start:dev
 | --- | --- | --- |
 | `DATABASE_URL` | sim | URL `postgresql://` ou `postgres://`. |
 | `DIRECT_URL` | sim | URL direta para migrations. |
-| `REDIS_HOST` | sim | Texto não vazio. |
-| `REDIS_PORT` | sim | Inteiro de 1 a 65535. |
+| `REDIS_HOST` | não | Texto não vazio; padrão `localhost`. Ignorado se `UPSTASH_REDIS_URL` existir. |
+| `REDIS_PORT` | não | Inteiro de 1 a 65535; padrão `6379`. Ignorado se `UPSTASH_REDIS_URL` existir. |
+| `UPSTASH_REDIS_URL` | não | URL `redis://` ou `rediss://` (TCP/TLS). Tem prioridade sobre host/porta. |
 | `PORT` | não | Inteiro de 1 a 65535; padrão `3001`. |
 | `NODE_ENV` | não | `development`, `test` ou `production`; padrão `development`. |
 | `LOG_LEVEL` | não | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent`. |
 | `CORS_ORIGIN` | não | Origens separadas por vírgula; padrão `http://localhost:5173,http://localhost:5174`. |
-| `ADMIN_API_KEY` | sim | Mínimo de 32 caracteres. |
+| `ADMIN_API_KEY` | sim | Mínimo de 8 caracteres. |
 | `WHATSAPP_NUMBER` | sim | 10 a 15 dígitos, com DDI. |
 | `SUPABASE_URL` | sim | URL HTTPS. |
 | `SUPABASE_SERVICE_ROLE_KEY` | sim | Texto não vazio. |
@@ -65,6 +66,10 @@ banco com dados reais.**
 
 ### Redis e cache
 
+- Para usar Upstash, defina `UPSTASH_REDIS_URL` com a URL TCP/TLS do banco
+  (`rediss://default:...@...upstash.io:6379`). Ela tem prioridade sobre
+  `REDIS_HOST`/`REDIS_PORT`, que continuam servindo o Redis local do
+  `docker-compose`.
 - O cache de catálogo usa Redis quando disponível e cai para memória se a
   conexão falhar, registrando um aviso.
 - As sessões administrativas **não** têm fallback: se o Redis estiver fora, o

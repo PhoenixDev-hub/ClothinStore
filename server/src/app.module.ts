@@ -21,6 +21,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProductsModule } from './products/products.module';
 import { HealthModule } from './health/health.module';
 import { UploadModule } from './upload/upload.module';
+import { getRedisUrl } from './config/redis';
 import { RedisThrottlerModule } from './config/redis-throttler.module';
 import { RedisThrottlerStorage } from './config/throttler-storage';
 
@@ -44,12 +45,11 @@ import { RedisThrottlerStorage } from './config/throttler-storage';
       isGlobal: true,
       inject: [ConfigService, PinoLogger],
       useFactory: async (configService: ConfigService, logger: PinoLogger) => {
-        const host = configService.get<string>('REDIS_HOST', 'localhost');
-        const port = configService.get<number>('REDIS_PORT', 6379);
         const ttl = 60_000;
+        const url = getRedisUrl(configService);
 
         const memory = createKeyv();
-        const redis = createRedisKeyv(`redis://${host}:${port}`, {
+        const redis = createRedisKeyv(url, {
           connectionTimeout: 1500,
         });
 
@@ -69,10 +69,7 @@ import { RedisThrottlerStorage } from './config/throttler-storage';
         ]);
 
         if (!redisAvailable) {
-          logger.warn(
-            { host, port },
-            'Redis indisponível; usando cache em memória',
-          );
+          logger.warn('Redis indisponível; usando cache em memória');
           await redis.disconnect();
           return { stores: [memory], ttl } as unknown as CacheOptions;
         }
