@@ -49,9 +49,13 @@ import { RedisThrottlerStorage } from './config/throttler-storage';
         const url = getRedisUrl(configService);
 
         const memory = createKeyv();
-        const redis = createRedisKeyv(url, {
-          connectionTimeout: 1500,
-        });
+        let redis: ReturnType<typeof createRedisKeyv>;
+        try {
+          redis = createRedisKeyv(url, { connectionTimeout: 1500 });
+        } catch {
+          logger.warn('Redis indisponível; usando cache em memória');
+          return { stores: [memory], ttl } as unknown as CacheOptions;
+        }
 
         const client = (
           redis.store as unknown as {
